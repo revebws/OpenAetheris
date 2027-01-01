@@ -1,0 +1,216 @@
+package dev.aetheris.mc189.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.aetheris.mc189.features.Features;
+import dev.aetheris.mc189.hud.Overlay;
+import dev.aetheris.mc189.screenshot.ShotChat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.unmapped.C_05206503;
+import net.minecraft.unmapped.C_30593188;
+import net.minecraft.unmapped.C_37925375;
+import net.minecraft.unmapped.C_43718703;
+import net.minecraft.unmapped.C_51094326;
+import net.minecraft.unmapped.C_97866173;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Slice;
+
+@Mixin({C_97866173.class})
+public abstract class OverlayPartsMixin {
+   @Shadow
+   @Final
+   private Minecraft f_18124716;
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiIngame;renderTooltip(Lnet/minecraft/client/gui/ScaledResolution;F)V"
+      )}
+   )
+   private void aetheris$hotbar(C_97866173 gui, C_43718703 sr, float partialTicks, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr, partialTicks);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiIngame;renderPlayerStats(Lnet/minecraft/client/gui/ScaledResolution;)V"
+      )}
+   )
+   private void aetheris$stats(C_97866173 gui, C_43718703 sr, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr);
+      Features.HUNGER_BAR.draw(this.f_18124716, sr);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiIngame;renderHorseJumpBar(Lnet/minecraft/client/gui/ScaledResolution;I)V"
+      )}
+   )
+   private void aetheris$jumpBar(C_97866173 gui, C_43718703 sr, int x, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr, x);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiIngame;renderExpBar(Lnet/minecraft/client/gui/ScaledResolution;I)V"
+      )}
+   )
+   private void aetheris$expBar(C_97866173 gui, C_43718703 sr, int x, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr, x);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiIngame;renderSelectedItem(Lnet/minecraft/client/gui/ScaledResolution;)V"
+      )}
+   )
+   private void aetheris$itemName(C_97866173 gui, C_43718703 sr, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiSpectator;renderTooltip(Lnet/minecraft/client/gui/ScaledResolution;F)V"
+      )}
+   )
+   private void aetheris$spectatorBar(C_05206503 gui, C_43718703 sr, float partialTicks, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr, partialTicks);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiSpectator;renderSelectedItem(Lnet/minecraft/client/gui/ScaledResolution;)V"
+      )}
+   )
+   private void aetheris$spectatorText(C_05206503 gui, C_43718703 sr, Operation<Void> original) {
+      boolean placed = Overlay.HOTBAR.beginPart();
+      original.call(gui, sr);
+      if (placed) {
+         Overlay.HOTBAR.endPart();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiIngame;renderScoreboard(Lnet/minecraft/scoreboard/ScoreObjective;Lnet/minecraft/client/gui/ScaledResolution;)V"
+      )}
+   )
+   private void aetheris$sidebar(C_97866173 gui, C_30593188 objective, C_43718703 sr, Operation<Void> original) {
+      if (!Overlay.SCOREBOARD.isMoved()) {
+         original.call(gui, objective, sr);
+      } else {
+         Overlay.SCOREBOARD.begin(0.0F, 0.0F);
+         original.call(gui, objective, sr);
+         Overlay.SCOREBOARD.end();
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      slice = {@Slice(
+         from = @At(
+            value = "CONSTANT",
+            args = {"stringValue=overlayMessage"}
+         ),
+         to = @At(
+            value = "CONSTANT",
+            args = {"stringValue=titleAndSubtitle"}
+         )
+      )},
+      at = {@At(
+         value = "INVOKE",
+         ordinal = 0,
+         target = "Lnet/minecraft/client/renderer/GlStateManager;translate(FFF)V"
+      )}
+   )
+   private void aetheris$actionBar(float x, float y, float z, Operation<Void> original) {
+      if (Overlay.ACTION_BAR.isMoved()) {
+         Overlay.ACTION_BAR.place(x, y);
+      } else {
+         original.call(x, y - Overlay.actionBarLift(this.f_18124716), z);
+      }
+   }
+
+   @WrapOperation(
+      method = {"renderGameOverlay"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiNewChat;drawChat(I)V"
+      )}
+   )
+   private void aetheris$chat(C_51094326 chat, int updateCounter, Operation<Void> original) {
+      if (!ShotChat.leaveOut(chat)) {
+         this.aetheris$placedChat(chat, updateCounter, Features.CHAT.slide(), original);
+      } else {
+         try {
+            this.aetheris$placedChat(chat, updateCounter, 0.0F, original);
+         } finally {
+            ShotChat.putBack(chat);
+         }
+      }
+   }
+
+   @Unique
+   private void aetheris$placedChat(C_51094326 chat, int updateCounter, float slide, Operation<Void> original) {
+      boolean moved = Overlay.CHAT.isMoved();
+      float lift = Overlay.chatLift(this.f_18124716);
+      if (!moved && slide == 0.0F && lift == 0.0F) {
+         original.call(chat, updateCounter);
+      } else {
+         float down = slide * 9.0F * chat.m_22474860() - lift;
+         if (moved) {
+            Overlay.CHAT.begin(0.0F, new C_43718703(this.f_18124716).m_16103615() - 48.0F);
+            down += Overlay.chatShift(this.f_18124716) / Overlay.CHAT.getElement().getScale();
+         } else {
+            C_37925375.m_55305366();
+         }
+
+         C_37925375.m_36201038(0.0F, down, 0.0F);
+         original.call(chat, updateCounter);
+         C_37925375.m_23590488();
+      }
+   }
+}

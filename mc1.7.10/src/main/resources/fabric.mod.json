@@ -1,0 +1,24 @@
+{
+    "schemaVersion": 1,
+    "id": "aetheris",
+    "version": "0.5.12",
+    "name": "Aetheris Client",
+    "description": "Aetheris Client for Minecraft 1.7.10.",
+    "environment": "client",
+    "mixins": [
+        "aetheris.mixins.json",
+        "aetheris.perf.mixins.json",
+        "aetheris.mc1710.mixins.json",
+        "aetheris.mc1710.perf.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=0.20.1",
+        "minecraft": "1.7.10",
+        "java": ">=21"
+    },
+    "custom": {
+        "aetheris:session": "stdin"
+    },
+    "license": "MIT",
+    "accessWidener": "aetheris.classtweaker"
+}

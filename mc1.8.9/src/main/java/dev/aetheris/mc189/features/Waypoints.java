@@ -1,0 +1,265 @@
+package dev.aetheris.mc189.features;
+
+import dev.aetheris.core.AetherisCore;
+import dev.aetheris.core.Category;
+import dev.aetheris.core.Module;
+import dev.aetheris.core.setting.BooleanSetting;
+import dev.aetheris.core.setting.KeySetting;
+import dev.aetheris.core.setting.SliderSetting;
+import dev.aetheris.mc189.game.Game;
+import dev.aetheris.mc189.replay.Replay;
+import dev.aetheris.mc189.worldhud.Navigation;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.unmapped.C_23014920;
+import net.minecraft.unmapped.C_32232284;
+import net.minecraft.unmapped.C_37925375;
+import net.minecraft.unmapped.C_40996800;
+import net.minecraft.unmapped.C_45510667;
+import net.minecraft.unmapped.C_64676926;
+import net.minecraft.unmapped.C_70668269;
+import net.minecraft.unmapped.C_90362304;
+import net.minecraft.unmapped.C_91543234;
+import net.minecraft.unmapped.C_93396801;
+import net.minecraft.unmapped.C_94584382;
+import net.minecraft.unmapped.C_96603444;
+import net.minecraft.unmapped.C_98861173;
+import org.lwjgl.opengl.GL11;
+
+public final class Waypoints extends Module {
+   public static final int[] PALETTE = new int[]{7110143, 4906624, 16106818, 16281969, 3718648, 12616956, 16486972, 16020150};
+   private static final double LABEL_DISTANCE = 8.0;
+   public final KeySetting addKey = this.add(new KeySetting("addKey", "Add waypoint key", 0)).describe("Adds a waypoint where you stand. Backspace clears it.");
+   public final BooleanSetting beam = this.add(new BooleanSetting("beam", "Beam", true)).describe("A column of light at each waypoint.");
+   public final BooleanSetting label = this.add(new BooleanSetting("label", "Name and distance", true));
+   public final SliderSetting labelSize = this.add(new SliderSetting("labelSize", "Label size", 100.0, 50.0, 200.0, 10.0).suffix("%"))
+      .visibleWhen(this.label::get);
+   public final BooleanSetting deathPoint = this.add(new BooleanSetting("deathPoint", "Death point", true))
+      .describe("Keeps the place where you last died in each world as a waypoint.");
+   private static final String OWN = "singleplayer/";
+   private static final String GONE = "gone";
+   public final WaypointStore store = new WaypointStore();
+   private boolean wasDead;
+   private boolean started;
+
+   public Waypoints() {
+      super("waypoints", "Waypoints", "Mark places in a world and see where they are from anywhere.", Category.VISUAL, false);
+   }
+
+   public static String worldKey(Minecraft mc) {
+      if (mc.f_26407825 == null || Replay.active()) {
+         return null;
+      } else if (mc.m_10057689() && mc.m_37046522() != null) {
+         C_70668269[] worlds = mc.m_37046522().f_58488472;
+         return worlds != null && worlds.length != 0 && worlds[0] != null ? own(mc.m_37046522().m_70179823(), Long.toString(worlds[0].m_92966154())) : null;
+      } else {
+         C_91543234 server = mc.m_73689431();
+         if (server != null && server.f_01631523 != null && !server.f_01631523.isEmpty()) {
+            String ip = server.f_01631523.trim().toLowerCase(Locale.ROOT);
+            return "server/" + (ip.endsWith(":25565") ? ip.substring(0, ip.length() - 6) : ip);
+         } else {
+            return null;
+         }
+      }
+   }
+
+   private static String own(String folder, String seed) {
+      return "singleplayer/" + seed + "/" + folder;
+   }
+
+   static String keyToday(String key, C_98861173 saves) {
+      if (key.startsWith("singleplayer/") && key.indexOf(47, "singleplayer/".length()) < 0) {
+         String folder = key.substring("singleplayer/".length());
+         C_64676926 save = saves.m_18055305(folder);
+         if (save != null) {
+            return own(folder, Long.toString(save.m_57785247()));
+         } else {
+            return saves.m_02071135(folder) ? key : own(folder, "gone");
+         }
+      } else {
+         return key;
+      }
+   }
+
+   private void bindFile() {
+      AetherisCore core = AetherisCore.get();
+      if (core != null) {
+         this.store.setKeys(key -> keyToday(key, Minecraft.m_20213497().m_98129977()));
+         this.store.setFile(core.config.getFile().toAbsolutePath().getParent().resolve("waypoints.json"));
+      }
+   }
+
+   public List<WaypointStore.Waypoint> current(Minecraft mc) {
+      this.bindFile();
+      return this.store.list(worldKey(mc));
+   }
+
+   public WaypointStore.Waypoint addHere(Minecraft mc, String name) {
+      this.bindFile();
+      String world = worldKey(mc);
+      C_40996800 p = mc.f_28396371;
+      if (world != null && p != null) {
+         List<WaypointStore.Waypoint> list = this.store.list(world);
+         String n = name == null ? "" : name.trim();
+         if (n.isEmpty()) {
+            n = "Waypoint " + (list.size() + 1);
+         }
+
+         if (n.length() > 32) {
+            n = n.substring(0, 32);
+         }
+
+         WaypointStore.Waypoint w = new WaypointStore.Waypoint(
+            n,
+            C_45510667.m_80489169(p.f_78826675),
+            C_45510667.m_80489169(p.f_31030949 - Game.overFeet(p)),
+            C_45510667.m_80489169(p.f_97691941),
+            p.f_11819711,
+            PALETTE[list.size() % PALETTE.length]
+         );
+         return this.store.add(world, w) ? w : null;
+      } else {
+         return null;
+      }
+   }
+
+   public void remove(Minecraft mc, WaypointStore.Waypoint w) {
+      this.bindFile();
+      this.store.remove(worldKey(mc), w);
+   }
+
+   public void tick(Minecraft mc) {
+      if (!this.started) {
+         this.started = true;
+         this.bindFile();
+         this.store.list(null);
+      }
+
+      this.store.tick();
+      C_40996800 p = mc.f_28396371;
+      boolean dead = p != null && mc.f_26407825 != null && (p.m_09697920() <= 0.0F || p.f_42219270);
+      if (dead && !this.wasDead && this.isEnabled() && this.deathPoint.get()) {
+         this.bindFile();
+         String world = worldKey(mc);
+         if (world != null) {
+            WaypointStore.Waypoint w = new WaypointStore.Waypoint(
+               "Death",
+               C_45510667.m_80489169(p.f_78826675),
+               C_45510667.m_80489169(p.f_31030949 - Game.overFeet(p)),
+               C_45510667.m_80489169(p.f_97691941),
+               p.f_11819711,
+               16281969
+            );
+            w.death = true;
+            this.store.add(world, w);
+         }
+      }
+
+      this.wasDead = dead;
+   }
+
+   public void render(Minecraft mc) {
+      if (this.isEnabled() && mc.f_26407825 != null && mc.f_28396371 != null && (this.beam.get() || this.label.get())) {
+         List<WaypointStore.Waypoint> list = this.current(mc);
+         if (!list.isEmpty()) {
+            C_32232284 rm = mc.m_64046137();
+            int dim = mc.f_28396371.f_11819711;
+            if (this.beam.get()) {
+               C_37925375.m_52015173();
+               C_37925375.m_04437956();
+               C_37925375.m_96682108();
+               C_37925375.m_94088189();
+               C_37925375.m_55656894(770, 771, 1, 0);
+               C_37925375.m_94091499(false);
+               C_96603444 t = C_96603444.m_23865043();
+               C_93396801 w = t.m_74061400();
+               w.m_90389466(7, C_90362304.f_58409821);
+               int top = mc.f_26407825.m_98920689();
+
+               for (WaypointStore.Waypoint p : list) {
+                  if (p.visible && p.dimension == dim) {
+                     beam(w, p.x + 0.5 - rm.f_38088493, p.z + 0.5 - rm.f_51446732, -rm.f_85335818, top - rm.f_85335818, p.color);
+                  }
+               }
+
+               t.m_70070273();
+               C_37925375.m_94091499(true);
+               C_37925375.m_15324905();
+               C_37925375.m_33736929();
+            }
+
+            if (this.label.get()) {
+               for (WaypointStore.Waypoint px : list) {
+                  if (px.visible && px.dimension == dim) {
+                     this.label(mc, rm, px);
+                  }
+               }
+            }
+
+            C_37925375.m_72824863();
+            C_37925375.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+         }
+      }
+   }
+
+   private static void beam(C_93396801 w, double x, double z, double y0, double y1, int rgb) {
+      double r = 0.12;
+      int red = rgb >> 16 & 0xFF;
+      int green = rgb >> 8 & 0xFF;
+      int blue = rgb & 0xFF;
+      int a = 90;
+      w.m_07150154(x - r, y0, z - r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x + r, y0, z + r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x + r, y1, z + r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x - r, y1, z - r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x - r, y0, z + r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x + r, y0, z - r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x + r, y1, z - r).m_78017585(red, green, blue, a).m_27858740();
+      w.m_07150154(x - r, y1, z + r).m_78017585(red, green, blue, a).m_27858740();
+   }
+
+   private void label(Minecraft mc, C_32232284 rm, WaypointStore.Waypoint p) {
+      C_94584382 eye = Game.camera();
+      double dx = p.x + 0.5 - rm.f_38088493 - eye.f_96140729;
+      double dy = p.y + 1.5 - rm.f_85335818 - eye.f_95060918;
+      double dz = p.z + 0.5 - rm.f_51446732 - eye.f_88390642;
+      double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      double shown = Math.max(1.0, Math.min(dist, 8.0));
+      double k = dist > 0.001 ? shown / dist : 0.0;
+      float scale = (float)(0.0045 * shown * this.labelSize.get() / 100.0);
+      C_23014920 font = mc.f_21497584;
+      String text = Navigation.visible(mc) ? p.name + " (" + Math.round(dist) + "m)" : p.name;
+      int half = font.m_09235706(text) / 2;
+      C_37925375.m_55305366();
+      C_37925375.m_89474766(eye.f_96140729 + dx * k, eye.f_95060918 + dy * k, eye.f_88390642 + dz * k);
+      GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+      C_37925375.m_51248307(-rm.f_72637476, 0.0F, 1.0F, 0.0F);
+      C_37925375.m_51248307(rm.f_55506873.f_33865429 == 2 ? -rm.f_56957493 : rm.f_56957493, 1.0F, 0.0F, 0.0F);
+      C_37925375.m_77345436(-scale, -scale, scale);
+      C_37925375.m_04437956();
+      C_37925375.m_94091499(false);
+      C_37925375.m_21251773();
+      C_37925375.m_94088189();
+      C_37925375.m_55656894(770, 771, 1, 0);
+      C_37925375.m_52015173();
+      C_96603444 t = C_96603444.m_23865043();
+      C_93396801 w = t.m_74061400();
+      w.m_90389466(7, C_90362304.f_58409821);
+      w.m_07150154(-half - 3, -2.0, 0.0).m_78017585(0, 0, 0, 110).m_27858740();
+      w.m_07150154(-half - 3, 9.0, 0.0).m_78017585(0, 0, 0, 110).m_27858740();
+      w.m_07150154(half + 3, 9.0, 0.0).m_78017585(0, 0, 0, 110).m_27858740();
+      w.m_07150154(half + 3, -2.0, 0.0).m_78017585(0, 0, 0, 110).m_27858740();
+      int c = p.color;
+      w.m_07150154(-half - 3, 9.0, 0.0).m_78017585(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, 255).m_27858740();
+      w.m_07150154(-half - 3, 10.0, 0.0).m_78017585(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, 255).m_27858740();
+      w.m_07150154(half + 3, 10.0, 0.0).m_78017585(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, 255).m_27858740();
+      w.m_07150154(half + 3, 9.0, 0.0).m_78017585(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, 255).m_27858740();
+      t.m_70070273();
+      C_37925375.m_33736929();
+      font.m_72964882(text, -half, 0, -1);
+      C_37925375.m_62426402();
+      C_37925375.m_94091499(true);
+      C_37925375.m_23590488();
+   }
+}

@@ -1,0 +1,43 @@
+classTweaker v1 intermediary
+inject-interface net/minecraft/client/Minecraft dev/aetheris/mc1710/like/MinecraftLike
+inject-interface net/minecraft/unmapped/C_46108969 dev/aetheris/mc1710/like/BlockAccessLike
+inject-interface net/minecraft/unmapped/C_64041439 dev/aetheris/mc1710/like/WorldLike
+inject-interface net/minecraft/unmapped/C_81592558 dev/aetheris/mc1710/like/BlockLike
+inject-interface net/minecraft/unmapped/C_42232651 dev/aetheris/mc1710/like/EntityLike
+inject-interface net/minecraft/unmapped/C_40996800 dev/aetheris/mc1710/like/PlayerLike
+inject-interface net/minecraft/unmapped/C_40735137 dev/aetheris/mc1710/like/TileEntityLike
+inject-interface net/minecraft/unmapped/C_24654288 dev/aetheris/mc1710/like/HitLike
+inject-interface net/minecraft/unmapped/C_34267874 dev/aetheris/mc1710/like/ControllerLike
+inject-interface net/minecraft/unmapped/C_88014908 dev/aetheris/mc1710/like/NetHandlerLike
+inject-interface net/minecraft/unmapped/C_97147141 dev/aetheris/mc1710/like/PlayerInfoLike
+inject-interface net/minecraft/unmapped/C_32232284 dev/aetheris/mc1710/like/RenderManagerLike
+inject-interface net/minecraft/unmapped/C_84615110 dev/aetheris/mc1710/like/RenderItemLike
+inject-interface net/minecraft/unmapped/C_23014920 dev/aetheris/mc1710/like/FontLike
+inject-interface net/minecraft/unmapped/C_85740840 dev/aetheris/mc1710/like/ScreenLike
+inject-interface net/minecraft/unmapped/C_71827890 dev/aetheris/mc1710/like/ItemBlockLike
+inject-interface net/minecraft/unmapped/C_06774341 dev/aetheris/mc1710/like/ItemEntityLike
+inject-interface net/minecraft/unmapped/C_90532916 dev/aetheris/mc1710/like/ProviderLike
+inject-interface net/minecraft/unmapped/C_43616774 dev/aetheris/mc1710/like/InventoryLike
+inject-interface net/minecraft/unmapped/C_91543234 dev/aetheris/mc1710/like/ServerDataLike
+inject-interface net/minecraft/unmapped/C_14917579 dev/aetheris/mc1710/like/ChunkLike
+inject-interface net/minecraft/unmapped/C_56057114 dev/aetheris/mc1710/like/StorageLike
+inject-interface net/minecraft/unmapped/C_24384787 dev/aetheris/mc1710/like/RenderGlobalLike
+inject-interface net/minecraft/unmapped/C_03140863 dev/aetheris/mc1710/like/EntityRendererLike
+inject-interface net/minecraft/unmapped/C_97595263 dev/aetheris/mc1710/like/TeamLike
+inject-interface net/minecraft/unmapped/C_76575783 dev/aetheris/mc1710/like/ListLike
+inject-interface net/minecraft/unmapped/C_53553981 dev/aetheris/mc1710/like/PackLike
+inject-interface net/minecraft/unmapped/C_64676926 dev/aetheris/mc1710/like/WorldInfoLike
+inject-interface net/minecraft/unmapped/C_83717615 dev/aetheris/mc1710/like/AtlasLike
+accessible field net/minecraft/unmapped/C_97866173 f_54845318 Lnet/minecraft/unmapped/C_84615110;
+accessible field net/minecraft/unmapped/C_16178213 f_62122459 I
+accessible field net/minecraft/unmapped/C_16178213 f_90267608 I
+mutable field net/minecraft/unmapped/C_16178213 f_62122459 I
+mutable field net/minecraft/unmapped/C_16178213 f_90267608 I
+accessible field net/minecraft/unmapped/C_34267874 f_02920086 Z
+accessible field net/minecraft/unmapped/C_34267874 f_14768439 Lnet/minecraft/unmapped/C_36868821;
+accessible field net/minecraft/unmapped/C_88014908 f_62094986 Ljava/util/Map;
+accessible field net/minecraft/unmapped/C_83717615 f_89272262 Lnet/minecraft/unmapped/C_74688326;
+accessible field net/minecraft/unmapped/C_53553981 f_11567711 Lnet/minecraft/unmapped/C_75889634;
+accessible field net/minecraft/unmapped/C_71827890 f_03056041 Lnet/minecraft/unmapped/C_81592558;
+accessible method net/minecraft/unmapped/C_82690114 <init> (DDDDDD)V
+accessible method net/minecraft/unmapped/C_94584382 <init> (DDD)V

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "aetheris",
+  "version": "0.5.12",
+  "name": "Aetheris Client",
+  "description": "Performance-focused PvP client for Minecraft 1.8.9.",
+  "authors": [
+    "Aetheris"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": [
+      "dev.aetheris.mc189.startup.StartupPreLaunch"
+    ]
+  },
+  "mixins": [
+    "aetheris.mixins.json",
+    "aetheris.pvp.mixins.json",
+    "aetheris.perf.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.8.9"
+  },
+  "breaks": {
+    "argentum": "*"
+  },
+  "custom": {
+    "aetheris:session": "stdin",
+    "aetheris:baked": "1"
+  },
+  "license": "MIT"
+}

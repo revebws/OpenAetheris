@@ -1,0 +1,1 @@
+{"required":true,"minVersion":"0.8","package":"dev.aetheris.mc189.mixin.pvp","compatibilityLevel":"JAVA_17","client":["HudGlintMixin","PvpInputMixin","PvpTargetMixin"],"injectors":{"defaultRequire":1},"refmap":"aetheris.pvp.refmap.json"}
